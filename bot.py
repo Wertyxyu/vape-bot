@@ -2,6 +2,7 @@ import os
 import json
 import html
 import threading
+import time
 
 import telebot
 from telebot.types import (
@@ -129,10 +130,14 @@ def handle_order(message):
 
 # ---------- Запуск ----------
 def run_bot():
-    bot.remove_webhook()
-    print("Бот запущен")
-    bot.infinity_polling(skip_pending=True)
-
+    while True:
+        try:
+            bot.remove_webhook()
+            print(«Бот запущен»)
+            bot.infinity_polling(timeout=30, long_polling_timeout=30)
+        except Exception as e:
+            print(«Ошибка бота, перезапуск через 15 сек: « + str(e))
+            time.sleep(15)
 
 if __name__ == "__main__":
     # Бот работает в фоне, веб-сервер — в основном потоке

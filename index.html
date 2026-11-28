@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gustoy_Batya</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #07060d;
+    --card: #12101f;
+    --line: #2a2447;
+    --text: #ffffff;
+    --hint: #8c86a8;
+    --pink: #ff2bd6;
+    --cyan: #00f0ff;
+    --lime: #b6ff00;
+    --red: #ff4d6d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px 16px 230px;
+    background: radial-gradient(circle at 20% 0%, #1d0f3a 0%, var(--bg) 45%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Заголовок и акция */
+  h1 {
+    margin: 4px 0 14px; text-align: center; font-size: 28px; font-weight: 900;
+    letter-spacing: 2px; text-transform: uppercase; color: #fff;
+    text-shadow: 0 0 6px var(--pink), 0 0 18px var(--pink), 0 0 36px var(--pink);
+  }
+  .banner {
+    padding: 12px 16px; margin-bottom: 14px; border-radius: 14px; text-align: center;
+    font-weight: 700; font-size: 14px; color: #000;
+    background: linear-gradient(90deg, var(--cyan), var(--lime));
+    box-shadow: 0 0 18px rgba(0, 240, 255, .45);
+  }
+
+  /* Поиск и категории */
+  .search, .cats { max-width: 600px; margin: 0 auto 14px; }
+  .search input {
+    width: 100%; padding: 13px 16px; border-radius: 14px; outline: none; font-size: 15px;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .search input:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, .4); }
+  .cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat {
+    padding: 9px 16px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 14px;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .cat.active {
+    color: #000; font-weight: 800; background: var(--cyan); border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(0, 240, 255, .6);
+  }
+
+  /* Товары */
+  .grid {
+    display: grid; gap: 14px; max-width: 1200px; margin: 0 auto;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .card {
+    display: flex; flex-direction: column; padding: 12px; border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line); transition: .2s;
+  }
+  .card:active { transform: scale(.97); border-color: var(--pink); }
+  .card img { width: 100%; height: 140px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 10px; }
+  .title { font-weight: 700; font-size: 14px; line-height: 1.3; margin-bottom: 6px; }
+  .price { font-size: 19px; font-weight: 900; color: var(--lime); text-shadow: 0 0 10px rgba(182, 255, 0, .5); margin-bottom: 6px; }
+  .stock { font-size: 12px; margin-bottom: 10px; color: var(--cyan); }
+  .stock.low { color: var(--pink); }
+  .stock.out { color: var(--red); }
+  .buy {
+    margin-top: auto; padding: 12px; border: 0; border-radius: 12px; cursor: pointer;
+    font-weight: 800; font-size: 14px; color: #fff;
+    background: linear-gradient(90deg, var(--pink), #8a2bff);
+    box-shadow: 0 0 14px rgba(255, 43, 214, .5);
+  }
+  .buy:disabled { background: var(--line); color: var(--hint); box-shadow: none; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--hint); padding: 24px; }
+
+  /* Корзина (внизу) */
+  .cart {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+    max-width: 800px; margin: 0 auto; padding: 14px 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    background: rgba(12, 9, 24, .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--pink); box-shadow: 0 -4px 24px rgba(255, 43, 214, .25);
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .label { font-size: 12px; color: var(--hint); margin-bottom: 2px; }
+  #total { font-size: 22px; font-weight: 900; }
+  #discount { color: var(--lime); font-weight: 700; font-size: 14px; }
+  .clear { background: none; border: 0; color: var(--hint); font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .promo { display: flex; gap: 8px; }
+  .promo input {
+    flex: 1; padding: 11px 14px; border-radius: 12px; outline: none; font-size: 14px; text-transform: uppercase;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .promo button {
+    padding: 11px 16px; border-radius: 12px; cursor: pointer; font-weight: 700;
+    background: none; color: var(--cyan); border: 1px solid var(--cyan);
+  }
+  .pay {
+    width: 100%; padding: 15px; border: 0; border-radius: 14px; cursor: pointer;
+    font-size: 16px; font-weight: 900; text-transform: uppercase; color: #000;
+    background: linear-gradient(90deg, var(--cyan), var(--lime));
+    box-shadow: 0 0 20px rgba(0, 240, 255, .5);
+  }
+  .pay:active { opacity: .85; }
+
+  /* Окно выбора количества */
+  .overlay { position: fixed; inset: 0; z-index: 200; display: none; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .8); }
+  .overlay.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 500px; padding: 24px; border-radius: 26px 26px 0 0;
+    background: var(--card); border-top: 2px solid var(--pink); box-shadow: 0 0 30px rgba(255, 43, 214, .4);
+  }
+  .modal h3 { margin: 0 0 18px; text-align: center; font-size: 18px; }
+  .qty { display: flex; justify-content: center; align-items: center; gap: 22px; margin-bottom: 22px; }
+  .qty button {
+    width: 46px; height: 46px; border-radius: 50%; font-size: 24px; cursor: pointer;
+    background: var(--bg); color: var(--cyan); border: 1px solid var(--cyan);
+  }
+  #qty-num { min-width: 40px; text-align: center; font-size: 26px; font-weight: 800; }
+  .modal .pay { color: #fff; background: linear-gradient(90deg, var(--pink), #8a2bff); box-shadow: 0 0 18px rgba(255, 43, 214, .5); }
+</style>
+</head>
+<body>
+
+<h1>Gustoy_Batya</h1>
+<div class="banner" id="banner"></div>
+
+<div class="search"><input id="search" placeholder="Поиск товаров..."></div>
+
+<div class="cats" id="cats">
+  <button class="cat active" data-cat="all">Все</button>
+  <button class="cat" data-cat="pods">Под-системы</button>
+  <button class="cat" data-cat="liquids">Жидкости</button>
+  <button class="cat" data-cat="coils">Испарители</button>
+  <button class="cat" data-cat="snus">Снюс</button>
+  <button class="cat" data-cat="accessories">Аксессуары</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Корзина -->
+<div class="cart">
+  <div class="row">
+    <div>
+      <div class="label" id="count-label">Корзина пуста</div>
+      <div id="total">0 ₽</div>
+    </div>
+    <div style="text-align:right">
+      <div id="discount"></div>
+      <button class="clear" onclick="clearCart()">Очистить</button>
+    </div>
+  </div>
+  <div class="promo">
+    <input id="promo" placeholder="ПРОМОКОД">
+    <button onclick="applyPromo()">Применить</button>
+  </div>
+  <button class="pay" onclick="checkout()">Оплатить</button>
+</div>
+
+<!-- Выбор количества -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <div class="qty">
+      <button onclick="changeQty(-1)">−</button>
+      <div id="qty-num">1</div>
+      <button onclick="changeQty(1)">+</button>
+    </div>
+    <button class="pay" onclick="addToCart()">Добавить в корзину</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   ⚙️ НАСТРОЙКИ — ТОЛЬКО ЭТОТ БЛОК НУЖНО МЕНЯТЬ
+   ===================================================================== */
+
+// Текст акции вверху
+const BANNER_TEXT = "🔥 АКЦИЯ: скидка 15% по промокоду GUSTOY15!";
+
+// Промокоды: "КОД": скидка (0.15 = 15%)
+const PROMO_CODES = {
+  "GUSTOY15": 0.15,
+};
+
+// Товары. Одна строка = один товар:
+// [ "Название", цена, сколько осталось (0 = нет в наличии), "категория", "файл фото" ]
+// Категории: pods, liquids, coils, snus, accessories
+// ВАЖНО: новые товары добавляй только В КОНЕЦ списка, не вставляй в середину.
+const PRODUCT_LIST = [
+  ["SONG A06 Matcha Frappuccino",               400, 3, "pods",    "photo_2026-11-27_00-28-16.jpg"],
+  ["SONG A06 LONGJING (зеленый чай)",           400, 1, "pods",    "photo_2026-11-27_00-28-16.jpg"],
+  ["SQUIZ! Лимон Мята",                         799, 1, "pods",    "photo_2026-11-27_00-29-22.jpg"],
+  ["EBCREATE BC PRO северные ягоды",           1199, 1, "pods",    "photo_2026-11-27_00-29-25.jpg"],
+  ["LOST MARY Ежевика вишня",                  1499, 1, "pods",    "photo_2026-11-27_00-29-28.jpg"],
+  ["Puffmi DURA Холодная мята",                 699, 1, "pods",    "photo_2026-11-27_00-29-31.jpg"],
+  ["BGA ледяная мята",                          899, 1, "pods",    "photo_2026-11-27_00-29-33.jpg"],
+  ["Анархия 150 Dr. Pepper Вишня",              350, 1, "snus",    "photo_2026-11-27_00-29-38.jpg"],
+  ["D.L.T.A. 150 цитрусовый энергетик",         399, 1, "snus",    "photo_2026-11-27_00-29-41.jpg"],
+  ["D.L.T.A. 200 энергетик",                    450, 1, "snus",    "photo_2026-11-27_00-29-44.jpg"],
+  ["АНАРХИЯ V2 70mg Лесные ягоды",              400, 3, "liquids", "photo_2026-11-27_00-29-46.jpg"],
+  ["АНАРХИЯ V2 70mg Клюква брусника",           400, 1, "liquids", "photo_2026-11-27_00-29-46.jpg"],
+  ["RICK and MORTY 50mg ежевика лайм",          400, 1, "liquids", "photo_2026-11-27_00-29-49.jpg"],
+  ["Солевая Монашка 70mg Энергетик манго арбуз",400, 1, "liquids", "photo_2026-11-27_00-29-51.jpg"],
+  ["НИКОБУСТЕР",                                100, 4, "liquids", "photo_2026-11-27_00-29-54.jpg"],
+  ["Картридж Vaporesso XROS 0.6",               299, 1, "coils",   "photo_2026-11-27_00-29-57.jpg"],
+  ["Испаритель Smoant",                         350, 1, "coils",   "photo_2026-11-27_00-29-59.jpg"],
+];
+
+/* =====================================================================
+   🔒 НИЖЕ ЛОГИКА — НЕ ТРОГАТЬ
+   ===================================================================== */
+
+// Превращаем строки в товары (номер = позиция в списке)
+const products = PRODUCT_LIST.map(([title, price, quantity, category, image], i) => ({
+  id: i + 1, title, price, quantity, category, image,
+}));
+
+const NO_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="150" height="150" fill="#222"/>' +
+  '<text x="75" y="80" fill="#888" font-size="14" text-anchor="middle">Нет фото</text></svg>');
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const $ = (id) => document.getElementById(id);
+const msg = (text) => (tg ? tg.showAlert(text) : alert(text));
+const buzz = (type) => { if (tg) tg.HapticFeedback.notificationOccurred(type); };
+
+let cart = {};            // { номер товара: количество }
+let category = "all";
+let query = "";
+let discount = 0;
+let promoUsed = "";
+let modalId = null;
+let modalQty = 1;
+
+$("banner").textContent = BANNER_TEXT;
+
+// ---------- Каталог ----------
+function stockLabel(p) {
+  if (p.quantity <= 0) return ['Нет в наличии', 'out'];
+  if (p.quantity <= 2) return [`Осталось ${p.quantity} шт.`, 'low'];
+  return [`В наличии (${p.quantity} шт.)`, ''];
+}
+
+function renderProducts() {
+  const list = products.filter(p =>
+    (category === "all" || p.category === category) &&
+    p.title.toLowerCase().includes(query.toLowerCase()));
+
+  $("grid").innerHTML = list.length ? list.map(p => {
+    const [text, cls] = stockLabel(p);
+    return `
+      <div class="card">
+        <img src="${p.image.trim()}" alt="" onerror="this.onerror=null;this.src='${NO_PHOTO}'">
+        <div class="title">${p.title}</div>
+        <div class="price">${p.price} ₽</div>
+        <div class="stock ${cls}">${text}</div>
+        <button class="buy" onclick="openModal(${p.id})" ${p.quantity <= 0 ? 'disabled' : ''}>
+          ${p.quantity > 0 ? 'Купить' : 'Нет'}
+        </button>
+      </div>`;
+  }).join("") : '<div class="empty">Ничего не найдено</div>';
+}
+
+$("search").addEventListener("input", e => { query = e.target.value; renderProducts(); });
+
+document.querySelectorAll(".cat").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".cat").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  category = btn.dataset.cat;
+  renderProducts();
+}));
+
+// ---------- Выбор количества ----------
+function openModal(id) {
+  modalId = id; modalQty = 1;
+  $("modal-title").textContent = products.find(p => p.id === id).title;
+  $("qty-num").textContent = 1;
+  $("overlay").classList.add("open");
+}
+function closeModal() { $("overlay").classList.remove("open"); }
+$("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeModal(); });
+
+function changeQty(step) {
+  const p = products.find(x => x.id === modalId);
+  const next = modalQty + step;
+  if (next < 1) return;
+  if (next > p.quantity) { msg(`На складе осталось только ${p.quantity} шт.`); return; }
+  modalQty = next;
+  $("qty-num").textContent = modalQty;
+}
+
+function addToCart() {
+  const p = products.find(x => x.id === modalId);
+  const inCart = cart[modalId] || 0;
+  if (inCart + modalQty > p.quantity) {
+    msg(`Больше нельзя: на складе ${p.quantity} шт., в корзине уже ${inCart} шт.`);
+    return;
+  }
+  cart[modalId] = inCart + modalQty;
+  closeModal();
+  updateCart();
+  buzz("success");
+}
+
+// ---------- Корзина и промокод ----------
+function cartSum() {
+  return Object.entries(cart).reduce((sum, [id, n]) => {
+    const p = products.find(x => x.id == id);
+    return sum + p.price * n;
+  }, 0);
+}
+
+function updateCart() {
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  $("count-label").textContent = count ? `Товаров в корзине: ${count}` : "Корзина пуста";
+  $("total").textContent = `${Math.round(cartSum() * (1 - discount))} ₽`;
+}
+
+function clearCart() { cart = {}; updateCart(); }
+
+function applyPromo() {
+  const code = $("promo").value.trim().toUpperCase();
+  if (PROMO_CODES[code]) {
+    discount = PROMO_CODES[code];
+    promoUsed = code;
+    $("discount").textContent = `Скидка ${Math.round(discount * 100)}%`;
+    $("promo").value = "";
+    buzz("success");
+  } else {
+    discount = 0; promoUsed = ""; $("discount").textContent = "";
+    msg("❌ Неверный промокод");
+  }
+  updateCart();
+}
+
+// ---------- Оформление заказа ----------
+function checkout() {
+  if (!Object.keys(cart).length) { msg("Корзина пуста! Добавьте товары."); return; }
+
+  const items = Object.entries(cart).map(([id, n]) => {
+    const p = products.find(x => x.id == id);
+    return `${p.title} (${n} шт.) - ${p.price * n} ₽`;
+  });
+
+  const order = {
+    action: "checkout",
+    items: items,
+    total: Math.round(cartSum() * (1 - discount)),
+    promo: promoUsed || "Нет",
+  };
+
+  if (tg) { tg.sendData(JSON.stringify(order)); tg.close(); }
+  else alert("Заказ для админа:\n" + JSON.stringify(order, null, 2));
+}
+
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>

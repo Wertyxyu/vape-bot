@@ -1,64 +1,19 @@
 import telebot
-import json
 import os
-from telebot.types import ReplyKeyboardMarkup, KeyboardButton, WebAppInfo
-from flask import Flask
-import threading
 
-# ==========================================
-# ВАШИ ДАННЫЕ
 TOKEN = os.getenv('BOT_TOKEN')
-ADMIN_ID = 9138028220  # ВСТАВЬ СВОЙ ID
-# ==========================================
+ADMIN_ID = 9138028220  # Вставь свой ID
 
 bot = telebot.TeleBot(TOKEN)
 CHANNEL_ID = '-1004283491337'
 
-def check_subscription(user_id):
-    try:
-        member = bot.get_chat_member(CHANNEL_ID, user_id)
-        if member.status in ('left', 'kicked'):
-            return False
-        return True
-    except Exception as e:
-        print(f"ОШИБКА ПРОВЕРКИ: {e}") 
-        return False
-
-app = Flask(__name__)
-
-@bot.message_handler(content_types=['web_app_data'])
-def handle_order(message):
-    try:
-        data = json.loads(message.web_app_data.data)
-        text = f"🚨 **НОВЫЙ ЗАКАЗ!**\n\n"
-        text += f"👤 От: {message.from_user.first_name} (@{message.from_user.username})\n"
-        text += f"🛒 **Товары:**\n"
-        for item in data['items']:
-            text += f"• {item}\n"
-        text += f"\n💰 **Сумма:** {data['total']} ₽\n"
-        text += f"🏷 **Промокод:** {data['promo']}"
-        bot.send_message(ADMIN_ID, text, parse_mode='Markdown')
-        bot.send_message(message.chat.id, "✅ Ваш заказ принят!")
-    except Exception as e:
-        print(f"Ошибка: {e}")
-
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
-    if not check_subscription(message.from_user.id):
-        # ТУТ БЫЛА ОПЕЧАТКА Batua, ТЕПЕРЬ ПРАВИЛЬНО Batya
-        bot.reply_to(message, "👋 Привет! Чтобы получить доступ к магазину, подпишись на наш канал: https://t.me/Gustoy_Batya")
-        return
-        
-    bot.reply_to(message, "👋 Добро пожаловать в Gustoy_Batya!\n\nЧтобы открыть магазин, напишите /shop или нажмите на кнопку меню ниже.")
-    
+    bot.reply_to(message, "Привет! Бот работает.")
+
 @bot.message_handler(commands=['shop'])
-def send_shop_button(message):
-    if not check_subscription(message.from_user.id):
-        # ТУТ ТА ЖЕ САМАЯ ССЫЛКА
-        bot.reply_to(message, "👋 Привет! Чтобы получить доступ к магазину, подпишись на наш канал: https://t.me/Gustoy_Batya")
-        return
-    
-    markup = ReplyKeyboardMarkup(resize_keyboard=True)
-    web_app = WebAppInfo(url="https://wertyxyu.github.io/my-app/")
-    markup.add(KeyboardButton(text="🛒 Открыть магазин", web_app=web_app))
-    bot.send_message(message.chat.id, "Нажмите кнопку ниже:", reply_markup=markup)
+def send_shop(message):
+    bot.reply_to(message, "Команда /shop работает.")
+
+print("Бот запущен...")
+bot.infinity_polling()

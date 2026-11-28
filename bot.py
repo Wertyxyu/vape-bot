@@ -46,7 +46,8 @@ def handle_order(message):
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
     if not check_subscription(message.from_user.id):
-        bot.reply_to(message, "👋 Привет! Чтобы получить доступ к магазину, подпишись на наш канал: https://t.me/Gustoy_Batua")
+        # ТУТ БЫЛА ОПЕЧАТКА Batua, ТЕПЕРЬ ПРАВИЛЬНО Batya
+        bot.reply_to(message, "👋 Привет! Чтобы получить доступ к магазину, подпишись на наш канал: https://t.me/Gustoy_Batya")
         return
         
     bot.reply_to(message, "👋 Добро пожаловать в Gustoy_Batya!\n\nЧтобы открыть магазин, напишите /shop или нажмите на кнопку меню ниже.")
@@ -54,6 +55,7 @@ def send_welcome(message):
 @bot.message_handler(commands=['shop'])
 def send_shop_button(message):
     if not check_subscription(message.from_user.id):
+        # ТУТ ТА ЖЕ САМАЯ ССЫЛКА
         bot.reply_to(message, "👋 Привет! Чтобы получить доступ к магазину, подпишись на наш канал: https://t.me/Gustoy_Batya")
         return
     
@@ -61,17 +63,3 @@ def send_shop_button(message):
     web_app = WebAppInfo(url="https://wertyxyu.github.io/my-app/")
     markup.add(KeyboardButton(text="🛒 Открыть магазин", web_app=web_app))
     bot.send_message(message.chat.id, "Нажмите кнопку ниже:", reply_markup=markup)
-
-def run_bot():
-    print("Бот запущен...")
-    bot.infinity_polling()
-
-@app.route('/')
-def index():
-    return "Bot is running!"
-
-if __name__ == '__main__':
-    t = threading.Thread(target=run_bot)
-    t.start()
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port)

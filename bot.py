@@ -1,4 +1,3 @@
-from telebot.apihelper import ApiTelegramException
 import telebot
 import json
 import os

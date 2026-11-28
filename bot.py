@@ -20,7 +20,7 @@ from flask import Flask
 TOKEN = os.getenv("BOT_TOKEN")          # токен берётся из Render -> Environment
 ADMIN_ID = 9138028220                   # твой Telegram ID (куда приходят заказы)
 CHANNEL_ID = -1004283491337             # ID канала (число, без кавычек)
-CHANNEL_LINK = "https://t.me/Gustoy_Batya"
+CHANNEL_LINK = "https://t.me/Gustoy_Batua"
 SHOP_URL = "https://wertyxyu.github.io/my-app/"
 # ==========================================
 

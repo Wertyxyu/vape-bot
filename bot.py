@@ -113,11 +113,15 @@ def handle_order(message):
         username = f"@{user.username}" if user.username else "нет username"
         items = "\n".join(f"• {html.escape(str(i))}" for i in data.get("items", []))
 
+        # Получаем данные о доставке
+        delivery = data.get("delivery", "Не указана")
+
         text = (
             "🚨 <b>НОВЫЙ ЗАКАЗ!</b>\n\n"
             f"👤 От: {html.escape(user.first_name or '')} ({html.escape(username)})\n"
             f"🆔 ID: <code>{user.id}</code>\n\n"
             f"🛒 <b>Товары:</b>\n{items}\n\n"
+            f"🚚 <b>Доставка:</b> {html.escape(str(delivery))}\n"
             f"💰 <b>Сумма:</b> {html.escape(str(data.get('total', '?')))} ₽\n"
             f"🏷 Промокод: {html.escape(str(data.get('promo', 'нет')))}"
         )

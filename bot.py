@@ -72,7 +72,7 @@ def send_need_subscription(chat_id):
 def send_shop_button(chat_id):
     markup = ReplyKeyboardMarkup(resize_keyboard=True)
     markup.add(KeyboardButton(text="🛒 Открыть магазин", web_app=WebAppInfo(url=SHOP_URL)))
-    bot.send_message(chat_id, "Нажмите кнопку ниже:", reply_markup=markup)
+    bot.send_message(chat_id, "Нажмите кнопку ниже если у вас нет юзернейма напишите нашему менеджеру :", reply_markup=markup)
 
 
 # ---------- Команды ----------
